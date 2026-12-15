@@ -8,7 +8,8 @@
 <style>
   :root{
     --bg:#eef3f8; --card:#fff; --fg:#16202c; --muted:#89a0b5; --line:#e6eef6;
-    --blue:#1a73e8; --blue-soft:#e8f1fd; --shadow:0 2px 10px rgba(33,74,116,.05);
+    --blue:#1a73e8; --blue-soft:#e8f1fd; --amber:#d97a3b; --amber-soft:#fff1e5;
+    --shadow:0 2px 10px rgba(33,74,116,.05);
     --radius:18px;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -47,6 +48,17 @@
     font:inherit;font-size:14px;font-weight:500;cursor:pointer;transition:.18s}
   .seg button.on{background:#fff;color:var(--fg);font-weight:600;box-shadow:0 1px 4px rgba(33,74,116,.1)}
 
+  /* category chips */
+  .chips{display:flex;gap:8px;margin:0 0 12px;padding:1px 0 2px;overflow-x:auto;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chips button{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;height:32px;border:1px solid var(--line);
+    border-radius:999px;background:#fff;color:#5f7688;font:inherit;font-size:12.5px;padding:0 12px;cursor:pointer;
+    box-shadow:var(--shadow);white-space:nowrap}
+  .chips button .n{font-size:11px;opacity:.72;font-variant-numeric:tabular-nums}
+  .chips button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+  .chips button.alt.on{background:var(--amber);border-color:var(--amber)}
+  .chips button:not(.on):hover{background:#f7fafd}
+
   /* search box */
   .sbox{position:relative;margin:0 0 18px}
   .sbox svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#9fb2c4}
@@ -58,17 +70,19 @@
   .card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--line)}
   ul{list-style:none;margin:0;padding:0}
   .hitcount{font-size:12px;color:var(--muted);margin:-8px 0 8px 4px}
-  li.row{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);cursor:default}
+  li.row{display:flex;align-items:flex-start;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);cursor:default}
   li.row:last-child{border-bottom:0}
   li.row.tap{cursor:pointer}
   li.row.tap:hover{background:#f7fafd}
-  .th{width:52px;height:24px;flex:0 0 52px;border-radius:4px;overflow:hidden;background:#eef2f6}
+  .th{width:52px;height:24px;flex:0 0 52px;border-radius:4px;overflow:hidden;background:#eef2f6;margin-top:1px}
   .th img{width:100%;height:100%;object-fit:cover;display:block}
+  .body{flex:1;min-width:0}
+  .line{display:flex;align-items:center;gap:8px;min-height:28px}
   .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
-  .badges{display:flex;gap:6px;flex:0 0 auto}
-  .bdg{font-size:11px;line-height:18px;padding:0 8px;border-radius:9px;background:var(--blue-soft);color:#1b62c9;
+  .badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+  .bdg{font-size:10.5px;line-height:18px;padding:0 6px;border-radius:8px;background:var(--blue-soft);color:#1b62c9;
        font-variant-numeric:tabular-nums;white-space:nowrap}
-  .bdg.b2{background:#fdeee6;color:#b4562a}
+  .bdg.b2{background:var(--amber-soft);color:#aa5222}
   .meta{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;flex:0 0 auto}
 
   /* empty state */
@@ -78,12 +92,18 @@
   .empty p{margin:8px 0 0;font-size:13px}
 
   /* account cards */
-  .acc{cursor:pointer;display:flex;align-items:center;gap:14px;padding:18px 16px;margin-bottom:12px;
-       background:#fff;border-radius:var(--radius);border:1px solid var(--line);box-shadow:var(--shadow)}
+  .tier-group{margin-bottom:22px}
+  .tier-head{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding:2px 4px 2px}
+  .tier-head h2{margin:0;font-size:17px;font-weight:650}
+  .tier-head .td{font-size:11.5px;color:var(--muted);text-align:right}
+  .tier-stat{padding:2px 4px 10px;font-size:11.5px;color:var(--muted)}
+  .acc{cursor:pointer;display:flex;align-items:center;gap:14px;padding:16px 16px;margin-bottom:10px;
+       background:#fff;border-radius:var(--radius);border:1px solid var(--line);box-shadow:var(--shadow);transition:transform .15s}
   .acc:hover{transform:translateY(-1px)}
-  .acc .dot{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;
-       font-size:13px;font-weight:700;color:#fff;background:linear-gradient(135deg,#5aa2f0,#2f6fc4);flex:0 0 38px}
-  .acc .dot.b2{background:linear-gradient(135deg,#f0a15a,#c46a2f)}
+  .acc .dot{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;
+       font-size:11.5px;font-weight:700;letter-spacing:-.2px;color:#fff;flex:0 0 44px;
+       background:linear-gradient(135deg,#5aa2f0,#2f6fc4)}
+  .acc .dot.alt{background:linear-gradient(135deg,#f0a15a,#c46a2f)}
   .acc .t{flex:1;min-width:0}
   .acc .t b{display:block;font-size:15px;font-weight:600}
   .acc .t span{font-size:12.5px;color:var(--muted)}
@@ -93,6 +113,9 @@
   .back{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:#5f7688;
         font:inherit;font-size:13.5px;padding:4px 0;cursor:pointer;margin-bottom:6px}
   .back:hover{color:var(--blue)}
+  .detail-head{padding:4px 4px 14px}
+  .detail-head h2{margin:0;font-size:19px;font-weight:650}
+  .detail-head p{margin:4px 0 0;font-size:12.5px;color:var(--muted)}
 
   /* notice */
   .notice{margin-top:22px;background:#fff;border-radius:var(--radius);border:1px solid var(--line);
@@ -107,18 +130,21 @@
   footer{text-align:center;color:#a9bccd;font-size:11.5px;padding:26px 0 0}
   /* dark */
   html.dark{--bg:#0f1720;--card:#16212c;--fg:#e6eef6;--muted:#8ba2b6;--line:#22303d;
-            --blue-soft:#17304d;--shadow:0 2px 10px rgba(0,0,0,.35);--blue:#4d9bf5}
+            --blue-soft:#17304d;--amber-soft:#3a2418;--shadow:0 2px 10px rgba(0,0,0,.35);--blue:#4d9bf5;--amber:#e29560}
   html.dark body{background:var(--bg)}
   html.dark header{background:rgba(15,23,32,.92)}
   html.dark .seg{background:#1a2734}
   html.dark .seg button.on{background:#16212c;color:var(--fg)}
+  html.dark .chips button{background:var(--card);color:#9bb0c4}
+  html.dark .chips button.on{background:var(--blue);color:#fff}
+  html.dark .chips button.alt.on{background:var(--amber)}
   html.dark .sbox input{background:var(--card);color:var(--fg)}
   html.dark .bdg{background:#17304d;color:#8fc0ff}
   html.dark .bdg.b2{background:#3a2418;color:#e6ad84}
-  html.dark .acc{background:var(--card)}
+  html.dark .acc,html.dark .card,html.dark .notice{background:var(--card)}
   html.dark .notice li{color:#b6c7d6}
   html.dark .hero p{color:#93a9bc}
-  html.dark .card,html.dark .notice{background:var(--card)}  [hidden]{display:none !important}
+  [hidden]{display:none !important}
 </style>
 </head>
 <body>
@@ -126,7 +152,7 @@
   <div class="shell">
     <div class="bar">
       <div class="ava" aria-hidden="true"></div>
-      <div class="ttl">Steam 账号清单 · 目录检索</div>
+      <div class="ttl">Steam 账号清单 · 档位目录</div>
       <div class="sp"></div>
       <button class="icon" id="btnTheme" title="切换主题" aria-label="切换主题">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
@@ -142,7 +168,7 @@
   <section class="hero">
     <div class="big" aria-hidden="true"></div>
     <h1>你的<br><em>Steam</em> 清单目录</h1>
-    <p>浏览两个账号的游戏清单，快速找到想玩的。星芋电竞出品，2026.</p>
+    <p id="heroDesc">按入门档 / 标准档分类整理游戏清单</p>
   </section>
 
   <div class="seg">
@@ -151,9 +177,10 @@
   </div>
 
   <section id="pane-search">
+    <div class="chips" id="tierChips" aria-label="按档位筛选"></div>
     <div class="sbox">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
-      <input id="q" type="search" placeholder="输入游戏名称搜索..." autocomplete="off" spellcheck="false">
+      <input id="q" type="search" placeholder="搜索游戏名 / 英文名 / AppID..." autocomplete="off" spellcheck="false">
     </div>
     <div class="empty" id="emptySearch">
       <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 015.5 6h13A2.5 2.5 0 0121 8.5v9A2.5 2.5 0 0118.5 20h-13A2.5 2.5 0 013 17.5v-9z"/><path d="M3 12h5l1.5 2.5h5L16 12h5"/></svg>
@@ -165,12 +192,16 @@
   </section>
 
   <section id="pane-account" hidden>
-    <div id="accList"></div>
+    <div id="accList"><div class="empty"><p>正在加载…</p></div></div>
     <div id="accDetail" hidden>
       <button class="back" id="btnBack">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
         返回账号列表
       </button>
+      <div class="detail-head">
+        <h2 id="detailName"></h2>
+        <p id="detailMeta"></p>
+      </div>
       <div class="sbox">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
         <input id="q2" type="search" placeholder="在该账号内搜索..." autocomplete="off" spellcheck="false">
@@ -180,11 +211,12 @@
   </section>
 
   <section class="notice">
-    <div class="nh"><b>重要提示</b><span class="nb" id="nb">3</span></div>
+    <div class="nh"><b>重要提示</b><span class="nb" id="nb">4</span></div>
     <ul>
-      <li>本清单把两个游戏账号合在一起检索：搜到游戏后，右侧标签会标注它属于哪个账号（<b>780</b> / <b>230+</b>）。</li>
-      <li>同一个游戏两个账号都有时，会同时显示两个标签。</li>
-      <li>数据由管理员在后台维护，页面每 20 秒自动同步，无需刷新。</li>
+      <li>本清单按 <b>入门档</b> / <b>标准档</b> 整理账号游戏：蓝色标签是入门档账号，橙色标签是标准档账号。</li>
+      <li>同一游戏被多个账号收录时，会同时显示多个账号标签；搜索可按档位筛选。</li>
+      <li>在「按账号浏览」里，点击任一账号即可查看该账号的完整游戏清单，并支持账号内搜索。</li>
+      <li>数据每 20 秒自动同步，无需刷新。</li>
     </ul>
   </section>
 
@@ -193,17 +225,17 @@
 
 <script>
 (function () {
-  var BUILD = '20261124-230027';
+  var BUILD = '20261215-104500';
   var $ = function (id) { return document.getElementById(id); };
   var collator = new Intl.Collator('zh-Hans-CN', { numeric: true, sensitivity: 'base' });
-  var ACCOUNTS = [
-    { key: 'g780', label: '780', cls: '', desc: '主账号' },
-    { key: 'g230', label: '230+', cls: 'b2', desc: '副账号' }
-  ];
 
-  var state = { data: null, rev: null, mode: 'search', acc: null, q: '', q2: '' };
+  var state = {
+    data: null, rev: null, mode: 'search', acc: null,
+    q: '', q2: '', tier: 'all',
+    tiers: [], accounts: [], accByKey: {}, index: [], tierCounts: {}
+  };
 
-  function normalize(s) { return String(s || '').toLowerCase(); }
+  function fmtNum(n) { return Number(n || 0).toLocaleString('en-US'); }
 
   function fmtRev(rev) {
     if (!rev || rev.length < 14) return '—';
@@ -211,32 +243,98 @@
       ' ' + rev.slice(8, 10) + ':' + rev.slice(10, 12);
   }
 
-  // combined index: appid/name -> entry with accounts
-  var index = [];
+  function normalize(s) {
+    return String(s || '').toLowerCase().replace(/[\s：:·•\-—–_/|]+/g, '');
+  }
+
+  function toneOf(tier) {
+    return tier.key === 'standard' ? 'alt' : '';
+  }
+
+  // ---------- model ----------
+  function buildModel() {
+    var d = state.data || {};
+    var tiers = Array.isArray(d.tiers) && d.tiers.length ? d.tiers : null;
+
+    if (!tiers) {
+      // Graceful fallback for the old two-group data shape while a cached page refreshes.
+      tiers = [
+        { key: 'entry', name: '入门档', desc: '', accounts: [{ key: 'g230', label: '230+', name: '230+ 游戏账号' }] },
+        { key: 'standard', name: '标准档', desc: '', accounts: [{ key: 'g780', label: '780', name: '780 游戏账号' }] }
+      ];
+    }
+
+    state.tiers = [];
+    state.accounts = [];
+    state.accByKey = {};
+
+    tiers.forEach(function (t) {
+      var tier = {
+        key: t.key || ('tier-' + state.tiers.length),
+        name: t.name || '未命名档位',
+        desc: t.desc || '',
+        accounts: []
+      };
+      (t.accounts || []).forEach(function (a) {
+        var acc = {
+          key: a.key,
+          label: a.label || a.key,
+          name: a.name || (a.label + ' 游戏账号'),
+          tierKey: tier.key,
+          tierName: tier.name,
+          tierTone: toneOf(tier)
+        };
+        tier.accounts.push(acc);
+        state.accounts.push(acc);
+        state.accByKey[acc.key] = acc;
+      });
+      state.tiers.push(tier);
+    });
+
+    state.tier = (function () {
+      if (state.tier === 'all') return 'all';
+      for (var i = 0; i < state.tiers.length; i++) if (state.tiers[i].key === state.tier) return state.tier;
+      return 'all';
+    })();
+
+    if (state.acc) state.acc = state.accByKey[state.acc.key] || null;
+  }
+
+  // combined index: appid / normalized name -> entry with account and tier memberships
   function buildIndex() {
     var map = new Map();
-    ACCOUNTS.forEach(function (acc) {
+    state.index = [];
+    state.accounts.forEach(function (acc) {
       var arr = state.data[acc.key] || [];
       arr.forEach(function (g) {
         var k = g.a ? ('a' + g.a) : ('n' + normalize(g.n));
+        if (!g.a && !normalize(g.n)) return;
         var e = map.get(k);
         if (!e) {
-          e = { n: g.n, a: g.a || 0, f: g.f || '', accs: [], in: false, pt: null };
+          e = { n: g.n, a: g.a || 0, f: g.f || '', accs: [], tiers: [], in: false, pt: null };
           map.set(k, e);
-          index.push(e);
+          state.index.push(e);
         }
-        if (e.accs.indexOf(acc.label) === -1) e.accs.push(acc.label);
+        if (e.accs.indexOf(acc.key) === -1) e.accs.push(acc.key);
+        if (e.tiers.indexOf(acc.tierKey) === -1) e.tiers.push(acc.tierKey);
         if (g.in) e.in = true;
         if (g.pt !== undefined && (e.pt === null || g.pt > e.pt)) e.pt = g.pt;
       });
     });
-    index.sort(function (x, y) { return collator.compare(x.n, y.n); });
+    state.index.sort(function (x, y) { return collator.compare(x.n, y.n); });
+
+    state.tierCounts = { all: state.index.length };
+    state.tiers.forEach(function (t) { state.tierCounts[t.key] = 0; });
+    state.index.forEach(function (e) {
+      e.tiers.forEach(function (tk) { state.tierCounts[tk] = (state.tierCounts[tk] || 0) + 1; });
+    });
   }
 
-  function badge(label) {
+  function badge(acc) {
     var s = document.createElement('span');
-    s.className = 'bdg' + (label === '230+' ? ' b2' : '');
-    s.textContent = label;
+    s.className = 'bdg' + (acc.tierTone ? ' b2' : '');
+    s.textContent = acc.tierName.replace(/档$/, '') + '·' + acc.label;
+    s.title = acc.tierName + ' · ' + acc.name;
     return s;
   }
 
@@ -253,66 +351,168 @@
       img.onerror = function () { this.style.display = 'none'; };
       th.appendChild(img);
     }
-    var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = g.n;
-    li.appendChild(th); li.appendChild(nm);
 
-    if (opts.accounts && g.accs && g.accs.length) {
-      var bs = document.createElement('div'); bs.className = 'badges';
-      g.accs.forEach(function (a) { bs.appendChild(badge(a)); });
-      li.appendChild(bs);
-    }
+    var body = document.createElement('div'); body.className = 'body';
+    var line = document.createElement('div'); line.className = 'line';
+    var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = g.n;
+    line.appendChild(nm);
+
     if (opts.meta) {
       var m = document.createElement('div'); m.className = 'meta';
       var bits = [];
       if (g.in) bits.push('已安装');
       if (g.pt) bits.push(g.pt + 'h');
-      if (bits.length) { m.textContent = bits.join(' · '); li.appendChild(m); }
+      if (bits.length) { m.textContent = bits.join(' · '); line.appendChild(m); }
     }
+    body.appendChild(line);
+
+    if (opts.accounts && g.accs && g.accs.length) {
+      var bs = document.createElement('div'); bs.className = 'badges';
+      g.accs.forEach(function (key) {
+        var acc = state.accByKey[key];
+        if (acc) bs.appendChild(badge(acc));
+      });
+      body.appendChild(bs);
+    }
+
+    li.appendChild(th); li.appendChild(body);
     return li;
   }
 
+  // ---------- tier chips ----------
+  function renderChips() {
+    var box = $('tierChips');
+    box.innerHTML = '';
+    var defs = [{ key: 'all', name: '全部', tone: '' }].concat(state.tiers);
+    defs.forEach(function (t) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.tier = t.key;
+      if (toneOf(t)) b.className = 'alt';
+      if (state.tier === t.key) b.classList.add('on');
+      b.appendChild(document.createTextNode(t.name));
+      var n = document.createElement('span'); n.className = 'n';
+      n.textContent = fmtNum(state.tierCounts[t.key] || 0);
+      b.appendChild(n);
+      b.onclick = function () {
+        state.tier = t.key;
+        renderChips();
+        renderSearch();
+      };
+      box.appendChild(b);
+    });
+  }
+
+  // ---------- search ----------
+  function currentTier() {
+    for (var i = 0; i < state.tiers.length; i++) if (state.tiers[i].key === state.tier) return state.tiers[i];
+    return null;
+  }
+
   function renderSearch() {
-    var q = normalize(state.q).trim();
+    var raw = state.q;
+    var q = normalize(raw);
     var ul = $('results');
     var empty = $('emptySearch');
+    var hint = $('emptyHint');
+    var hc = $('hitCount');
+    var tier = currentTier();
+
+    if (!state.data) { ul.hidden = true; empty.hidden = false; hc.hidden = true; return; }
 
     if (!q) {
-      ul.hidden = true; empty.hidden = false;
-      $('hitCount').hidden = true;
-      var total = index.length;
-      $('emptyHint').textContent = '共 ' + total + ' 款游戏 · ' + ACCOUNTS.length + ' 个账号，输入名称查找';
+      ul.hidden = true; empty.hidden = false; hc.hidden = true;
+      if (tier) {
+        hint.textContent = tier.name + '共 ' + fmtNum(state.tierCounts[tier.key] || 0) +
+          ' 款去重游戏，输入名称查找';
+      } else {
+        hint.textContent = '共 ' + fmtNum(state.index.length) + ' 款去重游戏 · ' +
+          state.accounts.length + ' 个账号 · ' + state.tiers.length + ' 个档位，输入名称查找';
+      }
       return;
     }
 
-    var hits = [];
-    for (var i = 0; i < index.length && hits.length < 120; i++) {
-      var e = index[i];
-      if (normalize(e.n).indexOf(q) !== -1 || normalize(e.f).indexOf(q) !== -1 || String(e.a).indexOf(q) !== -1) hits.push(e);
+    var allHits = [];
+    for (var i = 0; i < state.index.length; i++) {
+      var e = state.index[i];
+      if (tier && e.tiers.indexOf(tier.key) === -1) continue;
+      if (normalize(e.n).indexOf(q) !== -1 || normalize(e.f).indexOf(q) !== -1 || String(e.a).indexOf(q) !== -1) {
+        allHits.push(e);
+      }
     }
-    if (!hits.length) {
-      ul.hidden = true; empty.hidden = false;
-      $('hitCount').hidden = true;
-      $('emptyHint').textContent = '没有匹配「' + state.q.trim() + '」的游戏';
+
+    if (!allHits.length) {
+      ul.hidden = true; empty.hidden = false; hc.hidden = true;
+      hint.textContent = '没有匹配「' + raw.trim() + '」的游戏' + (tier ? '（当前仅看' + tier.name + '）' : '');
       return;
     }
+
     empty.hidden = true; ul.hidden = false;
-    var hc = $('hitCount'); hc.hidden = false; hc.textContent = '找到 ' + hits.length + ' 个结果';
+    hc.hidden = false;
+    hc.textContent = '找到 ' + fmtNum(allHits.length) + ' 个结果' +
+      (allHits.length > 120 ? ' · 仅显示前 120 条' : '');
     ul.innerHTML = '';
-    hits.forEach(function (g) { ul.appendChild(row(g, { accounts: true })); });
+    var shown = allHits.slice(0, 120);
+    shown.forEach(function (g) { ul.appendChild(row(g, { accounts: true })); });
+  }
+
+  // ---------- accounts ----------
+  function uniqueCount(keys) {
+    var seen = new Set(), n = 0;
+    keys.forEach(function (key) {
+      (state.data[key] || []).forEach(function (g) {
+        var k = g.a ? ('a' + g.a) : ('n' + normalize(g.n));
+        if (!seen.has(k)) { seen.add(k); n++; }
+      });
+    });
+    return n;
   }
 
   function renderAccounts() {
     var wrap = $('accList');
+    if (!state.data) {
+      wrap.innerHTML = '<div class="empty"><p>正在加载…</p></div>';
+      return;
+    }
     wrap.innerHTML = '';
-    ACCOUNTS.forEach(function (acc) {
-      var n = (state.data[acc.key] || []).length;
-      var d = document.createElement('div');
-      d.className = 'acc';
-      d.innerHTML = '<div class="dot ' + acc.cls + '">' + acc.label.replace('+', '') + '</div>' +
-        '<div class="t"><b>账号 ' + acc.label + '</b><span>' + n + ' 款游戏 · ' + acc.desc + '</span></div>' +
-        '<div class="arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></div>';
-      d.onclick = function () { state.acc = acc; state.q2 = ''; $('q2').value = ''; renderAccountDetail(); };
-      wrap.appendChild(d);
+
+    state.tiers.forEach(function (tier) {
+      var sec = document.createElement('div'); sec.className = 'tier-group';
+      var head = document.createElement('div'); head.className = 'tier-head';
+      var h2 = document.createElement('h2'); h2.textContent = tier.name;
+      var td = document.createElement('span'); td.className = 'td'; td.textContent = tier.desc || '';
+      head.appendChild(h2); head.appendChild(td);
+      sec.appendChild(head);
+
+      var keys = tier.accounts.map(function (a) { return a.key; });
+      var stat = document.createElement('div'); stat.className = 'tier-stat';
+      stat.textContent = tier.accounts.length + ' 个账号 · 共 ' + fmtNum(uniqueCount(keys)) + ' 款去重游戏';
+      sec.appendChild(stat);
+
+      tier.accounts.forEach(function (acc) {
+        var arr = state.data[acc.key] || [];
+        var d = document.createElement('div');
+        d.className = 'acc';
+        var dot = document.createElement('div');
+        dot.className = 'dot' + (acc.tierTone ? ' ' + acc.tierTone : '');
+        dot.textContent = acc.label;
+        var t = document.createElement('div'); t.className = 't';
+        var b = document.createElement('b'); b.textContent = acc.name;
+        var span = document.createElement('span');
+        span.textContent = fmtNum(arr.length) + ' 款游戏 · ' + tier.name;
+        t.appendChild(b); t.appendChild(span);
+        var arrow = document.createElement('div'); arrow.className = 'arrow';
+        arrow.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>';
+        d.appendChild(dot); d.appendChild(t); d.appendChild(arrow);
+        d.onclick = function () {
+          state.acc = acc; state.q2 = ''; $('q2').value = '';
+          renderAccountDetail();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+        sec.appendChild(d);
+      });
+
+      wrap.appendChild(sec);
     });
   }
 
@@ -322,8 +522,14 @@
     $('accList').hidden = true;
     $('accDetail').hidden = false;
 
-    var q = normalize(state.q2).trim();
-    var arr = (state.data[acc.key] || []).slice().sort(function (x, y) { return (x.i || 0) - (y.i || 0); });
+    var arr = (state.data && state.data[acc.key] || []).slice().sort(function (x, y) {
+      return (x.i || 0) - (y.i || 0);
+    });
+    $('detailName').textContent = acc.name;
+    $('detailMeta').textContent = acc.tierName + ' · 共 ' + fmtNum(arr.length) + ' 款游戏';
+    $('q2').placeholder = '在 ' + acc.label + ' 账号内搜索...';
+
+    var q = normalize(state.q2);
     var ul = $('accGames');
     ul.innerHTML = '';
     var shown = 0;
@@ -336,12 +542,13 @@
     if (!shown) {
       var li = document.createElement('li');
       li.className = 'row';
-      li.style.color = '#89a0b5';
+      li.style.color = 'var(--muted)';
       li.textContent = '没有匹配的游戏';
       ul.appendChild(li);
     }
   }
 
+  // ---------- modes / data ----------
   function setMode(mode) {
     state.mode = mode;
     [].forEach.call(document.querySelectorAll('.seg button'), function (b) {
@@ -355,11 +562,17 @@
 
   function renderAll() {
     buildIndex();
+    if (state.tier !== 'all' && !state.tiers.some(function (t) { return t.key === state.tier; })) state.tier = 'all';
+    renderChips();
     renderSearch();
     renderAccounts();
     renderAccountDetail();
     $('stamp').textContent = fmtRev(state.rev);
-    $('nb').textContent = '3';
+    var tierNames = state.tiers.map(function (t) { return t.name; }).join(' / ');
+    $('heroDesc').textContent = '按' + tierNames + '分类 · ' + state.accounts.length +
+      ' 个账号 · ' + fmtNum(state.index.length) + ' 款去重游戏';
+    var noticeCount = document.querySelectorAll('.notice li').length;
+    $('nb').textContent = String(noticeCount);
   }
 
   function load(first) {
@@ -368,6 +581,7 @@
       .then(function (d) {
         if (!state.data || d.rev !== state.rev) {
           state.data = d; state.rev = d.rev;
+          buildModel();
           renderAll();
         }
       })
@@ -383,6 +597,7 @@
   [].forEach.call(document.querySelectorAll('.seg button'), function (b) {
     b.addEventListener('click', function () { setMode(b.dataset.mode); });
   });
+
   var THEME_KEY = 'steamlib.theme';
   function applyTheme(dark) {
     document.documentElement.classList.toggle('dark', dark);
@@ -402,7 +617,8 @@
   load(true);
   setInterval(function () { if (!document.hidden) load(false); }, 20000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) load(false); });
-  // 自更新检测：部署了新页面后自动刷新一次（绕过 GitHub Pages 的 10 分钟 HTML 缓存）
+
+  // 自更新检测：部署了新页面后自动刷新一次（绕过 GitHub Pages 的 HTML 缓存）
   (function () {
     if (sessionStorage.getItem('build') === BUILD) return;
     setTimeout(function () {

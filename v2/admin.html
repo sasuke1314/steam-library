@@ -29,8 +29,8 @@
   .wrap{display:grid;grid-template-columns:300px 1fr;height:calc(100vh - 49px)}
   .left{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
   .lt{padding:9px 10px;display:flex;flex-direction:column;gap:7px;border-bottom:1px solid var(--line)}
-  .tg{display:flex;gap:6px}
-  .tg button{flex:1;height:28px;border:1px solid var(--line);background:#fff;border-radius:6px;color:var(--muted);font-size:12.5px}
+  .tg{display:flex;gap:5px;flex-wrap:wrap}
+  .tg button{flex:1 1 38px;height:28px;border:1px solid var(--line);background:#fff;border-radius:6px;color:var(--muted);font-size:12.5px;padding:0 5px}
   .tg button.on{background:var(--hover);color:var(--fg);font-weight:600}
   .lt input[type=search]{height:30px;border:1px solid var(--line);border-radius:6px;padding:0 9px;font-size:13px;outline:none;width:100%}
   ul{list-style:none;margin:0;padding:0;overflow:auto;flex:1;min-height:0}
@@ -84,10 +84,7 @@
 <div class="wrap" id="app" hidden>
   <div class="left">
     <div class="lt">
-      <div class="tg">
-        <button data-g="780" class="on" id="t780">780</button>
-        <button data-g="230" id="t230">230+</button>
-      </div>
+      <div class="tg" id="tabs"></div>
       <input id="q" type="search" placeholder="搜索名称 / AppID">
     </div>
     <ul id="list"></ul>
@@ -104,11 +101,11 @@
         <div><label for="fIn">已安装</label><select id="fIn"><option value="">否</option><option value="1">是</option></select></div>
         <div><label for="fP">时长（小时）</label><input id="fP" type="number" min="0" step="0.1"></div>
         <div><label for="fS">体积（GB）</label><input id="fS" type="number" min="0" step="0.01"></div>
-        <div><label for="fG">分组</label><select id="fG"><option value="780">780</option><option value="230">230+</option></select></div>
+        <div><label for="fG">分组</label><select id="fG"></select></div>
       </div>
       <div class="btns">
         <button class="btn p" id="btnSave" disabled>保存</button>
-        <button class="btn" id="btnMove" disabled>移到另一组</button>
+        <button class="btn" id="btnMove" disabled>移到下一组</button>
         <button class="btn d" id="btnDel" disabled>删除</button>
       </div>
     </div>
@@ -118,7 +115,7 @@
       <div class="g">
         <div class="f"><label for="nN">名称</label><input id="nN" type="text"></div>
         <div><label for="nA">AppID</label><input id="nA" type="number" min="0"></div>
-        <div><label for="nG">加到</label><select id="nG"><option value="230">230+</option><option value="780">780</option></select></div>
+        <div><label for="nG">加到</label><select id="nG"></select></div>
       </div>
       <div class="btns"><button class="btn p" id="btnAdd">添加</button></div>
     </div>
@@ -128,7 +125,7 @@
       <label for="bt">每行 <code>AppID 名称</code>，或只写名称</label>
       <textarea id="bt" placeholder="2358720 黑神话：悟空&#10;1245620 艾尔登法环"></textarea>
       <div class="btns">
-        <select id="btG" style="max-width:150px"><option value="230">加到 230+</option><option value="780">加到 780</option></select>
+        <select id="btG" style="max-width:150px"></select>
         <button class="btn p" id="btnBt">导入</button>
       </div>
     </div>
@@ -202,10 +199,38 @@ function dedupePush(arr, item) {
   var TKEY = 'steamlib.v2.token';
 
   var token = localStorage.getItem(TKEY) || '';
-  var st = { data: null, sha: '', html: '', branch: 'main', group: '780', sel: null, dirty: false };
+  var st = { data: null, sha: '', html: '', branch: 'main', group: '', sel: null, dirty: false };
 
   var $ = function (id) { return document.getElementById(id); };
   var logEl = $('log'), glogEl = $('glog');
+
+  function groupDefs() {
+    var out = [];
+    if (st.data && Array.isArray(st.data.tiers)) {
+      st.data.tiers.forEach(function (t) {
+        (t.accounts || []).forEach(function (a) {
+          out.push({ key: a.key, label: a.label || a.key, name: a.name || '', tier: t.name || '' });
+        });
+      });
+    }
+    if (!out.length) {
+      out = [
+        { key: 'g780', label: '780', name: '780 游戏账号', tier: '' },
+        { key: 'g230', label: '230+', name: '230+ 游戏账号', tier: '' }
+      ];
+    }
+    return out;
+  }
+
+  function defOf(key) {
+    var defs = groupDefs();
+    for (var i = 0; i < defs.length; i++) if (defs[i].key === key) return defs[i];
+    return defs[0] || { key: key, label: key, name: key, tier: '' };
+  }
+
+  function groupSummary() {
+    return groupDefs().map(function (d) { return d.label + ' ' + (st.data[d.key] || []).length; }).join(' · ');
+  }
 
   function log(m, c) { var d = document.createElement('div'); if (c) d.className = c; d.textContent = m; logEl.appendChild(d); logEl.scrollTop = logEl.scrollHeight; }
   function glog(m, c) { var d = document.createElement('div'); if (c) d.className = c; d.textContent = m; glogEl.appendChild(d); }
@@ -293,6 +318,46 @@ function dedupePush(arr, item) {
   }
 
   // ---------- load ----------
+  function initGroups() {
+    var defs = groupDefs();
+    if (!defs.some(function (d) { return d.key === st.group; })) st.group = defs.length ? defs[0].key : '';
+    defs.forEach(function (d) { if (!Array.isArray(st.data[d.key])) st.data[d.key] = []; });
+
+    var tabs = $('tabs');
+    tabs.innerHTML = '';
+    defs.forEach(function (d) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.g = d.key;
+      b.textContent = d.label;
+      b.title = (d.tier ? d.tier + ' · ' : '') + d.name;
+      b.onclick = function () {
+        if (st.group === d.key) return;
+        st.group = d.key; st.sel = null; render(); fill();
+      };
+      tabs.appendChild(b);
+    });
+
+    ['nG', 'btG'].forEach(function (id) {
+      var sel = $(id); sel.innerHTML = '';
+      defs.forEach(function (d) {
+        var opt = document.createElement('option');
+        opt.value = d.key;
+        opt.textContent = (id === 'btG' ? '加到 ' : '') + d.label + '（' + (st.data[d.key] || []).length + '）';
+        sel.appendChild(opt);
+      });
+      sel.value = st.group;
+    });
+
+    var fg = $('fG'); fg.innerHTML = '';
+    defs.forEach(function (d) {
+      var opt = document.createElement('option');
+      opt.value = d.key;
+      opt.textContent = d.label + (d.tier ? ' · ' + d.tier : '');
+      fg.appendChild(opt);
+    });
+  }
+
   function load() {
     setTag('读取中…');
     return api('GET', '/repos/' + OWNER + '/' + REPO).then(function (repo) {
@@ -301,12 +366,11 @@ function dedupePush(arr, item) {
     }).then(function (f) {
       st.sha = f.sha;
       st.data = JSON.parse(b64d(f.content));
-      st.data.g780 = st.data.g780 || [];
-      st.data.g230 = st.data.g230 || [];
+      initGroups();
       st.sel = null;
       dirty(false);
       render();
-      setTag('已加载 · ' + st.data.g780.length + ' / ' + st.data.g230.length, 'o');
+      setTag('已加载 · ' + groupSummary(), 'o');
       log('已读取线上数据（rev ' + (st.data.rev || '?') + '）', 's');
     }).catch(function (e) {
       setTag('读取失败');
@@ -315,14 +379,15 @@ function dedupePush(arr, item) {
   }
 
   // ---------- render ----------
-  function cur() { return st.group === '780' ? st.data.g780 : st.data.g230; }
+  function cur() { return st.data[st.group] || []; }
 
   function render() {
     if (!st.data) return;
 
-    $('t780').classList.toggle('on', st.group === '780');
-    $('t230').classList.toggle('on', st.group === '230');
-    $('q').placeholder = '搜索名称 / AppID（本组 ' + cur().length + ' 条）';
+    [].forEach.call($('tabs').querySelectorAll('button'), function (b) {
+      b.classList.toggle('on', b.dataset.g === st.group);
+    });
+    $('q').placeholder = '搜索名称 / AppID（' + defOf(st.group).label + ' · ' + cur().length + ' 条）';
 
     var q = $('q').value.trim().toLowerCase();
     var items = cur().slice().sort(function (a, b) { return (a.i || 0) - (b.i || 0); });
@@ -387,13 +452,13 @@ function dedupePush(arr, item) {
   function moveTo(g, target, it) {
     var from = cur(), idx = from.indexOf(g);
     if (idx >= 0) from.splice(idx, 1);
-    var to = target === '780' ? st.data.g780 : st.data.g230;
+    var to = st.data[target];
     it.i = nextOrder(to);
     it = normalizeItem(it);
     to.push(it);
     st.group = target; st.sel = it.i;
     dirty(true); render(); fill();
-    log('已移动到 ' + (target === '780' ? '780' : '230+') + '：' + it.n);
+    log('已移动到 ' + defOf(target).label + '：' + it.n);
   }
 
   function del() {
@@ -406,7 +471,7 @@ function dedupePush(arr, item) {
   function add() {
     var name = $('nN').value.trim(), appid = Number($('nA').value) || 0, g = $('nG').value;
     if (!name) { log('请填写名称', 'e'); return; }
-    var arr = g === '780' ? st.data.g780 : st.data.g230;
+    var arr = st.data[g];
     var item = { i: nextOrder(arr), a: appid, n: name };
     if (!dedupePush(arr, item)) { log('已存在同名/同 AppID，跳过', 'e'); return; }
     $('nN').value = ''; $('nA').value = '';
@@ -415,7 +480,7 @@ function dedupePush(arr, item) {
 
   function batch() {
     var g = $('btG').value;
-    var arr = g === '780' ? st.data.g780 : st.data.g230;
+    var arr = st.data[g];
     var items = parseBatch($('bt').value), added = 0, dup = 0;
     for (var k = 0; k < items.length; k++) {
       if (!items[k].n) continue;
@@ -429,7 +494,8 @@ function dedupePush(arr, item) {
 
   // ---------- publish ----------
   function publish() {
-    var payload = { rev: revNow(), g780: st.data.g780, g230: st.data.g230 };
+    var payload = JSON.parse(JSON.stringify(st.data));
+    payload.rev = revNow();
     var text = JSON.stringify(payload);
     setTag('提交中…');
     $('btnPub').disabled = true;
@@ -437,7 +503,7 @@ function dedupePush(arr, item) {
     api('GET', '/repos/' + OWNER + '/' + REPO + '/contents/' + PATH + '?ref=' + st.branch + '&t=' + Date.now())
       .then(function (f) {
         return api('PUT', '/repos/' + OWNER + '/' + REPO + '/contents/' + PATH, {
-          message: 'admin: 更新游戏库（' + payload.g780.length + ' / ' + payload.g230.length + '）',
+          message: 'admin: 更新游戏库（' + groupSummary() + '）',
           content: b64e(text),
           sha: f.sha,
           branch: st.branch
@@ -477,14 +543,15 @@ function dedupePush(arr, item) {
   // ---------- wiring ----------
   $('btnLogin').onclick = login;
   $('p').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
-  $('t780').onclick = function () { if (st.group === '780') return; st.group = '780'; st.sel = null; render(); fill(); };
-  $('t230').onclick = function () { if (st.group === '230') return; st.group = '230'; st.sel = null; render(); fill(); };
   $('q').oninput = render;
   $('btnSave').onclick = save;
   $('btnDel').onclick = del;
   $('btnMove').onclick = function () {
     var g = pick(st.sel); if (!g) return;
-    moveTo(g, st.group === '780' ? '230' : '780', { i: g.i, a: g.a, n: g.n, f: g.f, in: g.in, sz: g.sz, pt: g.pt });
+    var defs = groupDefs();
+    var idx = defs.findIndex(function (d) { return d.key === st.group; });
+    var target = defs[(idx + 1) % defs.length].key;
+    moveTo(g, target, { i: g.i, a: g.a, n: g.n, f: g.f, in: g.in, sz: g.sz, pt: g.pt });
   };
   $('btnAdd').onclick = add;
   $('btnBt').onclick = batch;

@@ -209,27 +209,29 @@ function dedupePush(arr, item) {
     if (st.data && Array.isArray(st.data.tiers)) {
       st.data.tiers.forEach(function (t) {
         (t.accounts || []).forEach(function (a) {
-          out.push({ key: a.key, label: a.label || a.key, name: a.name || '', tier: t.name || '' });
+          out.push({ key: a.key, label: a.label || a.key, rank: a.rank || '', name: a.name || '', tier: t.name || '' });
         });
       });
     }
     if (!out.length) {
       out = [
-        { key: 'g780', label: '780', name: '780 游戏账号', tier: '' },
-        { key: 'g230', label: '230+', name: '230+ 游戏账号', tier: '' }
+        { key: 'g780', label: '780', rank: '', name: '780 游戏账号', tier: '' },
+        { key: 'g230', label: '230+', rank: '', name: '230+ 游戏账号', tier: '' }
       ];
     }
     return out;
   }
 
+  function dispLabel(d) { return d.rank || d.label; }
+
   function defOf(key) {
     var defs = groupDefs();
     for (var i = 0; i < defs.length; i++) if (defs[i].key === key) return defs[i];
-    return defs[0] || { key: key, label: key, name: key, tier: '' };
+    return defs[0] || { key: key, label: key, rank: '', name: key, tier: '' };
   }
 
   function groupSummary() {
-    return groupDefs().map(function (d) { return d.label + ' ' + (st.data[d.key] || []).length; }).join(' · ');
+    return groupDefs().map(function (d) { return dispLabel(d) + ' ' + (st.data[d.key] || []).length; }).join(' · ');
   }
 
   function log(m, c) { var d = document.createElement('div'); if (c) d.className = c; d.textContent = m; logEl.appendChild(d); logEl.scrollTop = logEl.scrollHeight; }
@@ -329,7 +331,7 @@ function dedupePush(arr, item) {
       var b = document.createElement('button');
       b.type = 'button';
       b.dataset.g = d.key;
-      b.textContent = d.label;
+      b.textContent = dispLabel(d);
       b.title = (d.tier ? d.tier + ' · ' : '') + d.name;
       b.onclick = function () {
         if (st.group === d.key) return;
@@ -343,7 +345,7 @@ function dedupePush(arr, item) {
       defs.forEach(function (d) {
         var opt = document.createElement('option');
         opt.value = d.key;
-        opt.textContent = (id === 'btG' ? '加到 ' : '') + d.label + '（' + (st.data[d.key] || []).length + '）';
+        opt.textContent = (id === 'btG' ? '加到 ' : '') + dispLabel(d) + '（' + (st.data[d.key] || []).length + '）';
         sel.appendChild(opt);
       });
       sel.value = st.group;
@@ -353,7 +355,7 @@ function dedupePush(arr, item) {
     defs.forEach(function (d) {
       var opt = document.createElement('option');
       opt.value = d.key;
-      opt.textContent = d.label + (d.tier ? ' · ' + d.tier : '');
+      opt.textContent = dispLabel(d) + (d.tier ? ' · ' + d.tier : '');
       fg.appendChild(opt);
     });
   }
@@ -370,8 +372,9 @@ function dedupePush(arr, item) {
       st.sel = null;
       dirty(false);
       render();
-      setTag('已加载 · ' + groupSummary(), 'o');
-      log('已读取线上数据（rev ' + (st.data.rev || '?') + '）', 's');
+      var totalItems = groupDefs().reduce(function (n, d) { return n + (st.data[d.key] || []).length; }, 0);
+      setTag('已加载 · ' + groupDefs().length + ' 组 · ' + totalItems + ' 条', 'o');
+      log('已读取线上数据（rev ' + (st.data.rev || '?') + '）：' + groupSummary(), 's');
     }).catch(function (e) {
       setTag('读取失败');
       log('读取失败：' + netHint(e), 'e');
@@ -387,7 +390,7 @@ function dedupePush(arr, item) {
     [].forEach.call($('tabs').querySelectorAll('button'), function (b) {
       b.classList.toggle('on', b.dataset.g === st.group);
     });
-    $('q').placeholder = '搜索名称 / AppID（' + defOf(st.group).label + ' · ' + cur().length + ' 条）';
+    $('q').placeholder = '搜索名称 / AppID（' + dispLabel(defOf(st.group)) + ' · ' + cur().length + ' 条）';
 
     var q = $('q').value.trim().toLowerCase();
     var items = cur().slice().sort(function (a, b) { return (a.i || 0) - (b.i || 0); });
@@ -458,7 +461,7 @@ function dedupePush(arr, item) {
     to.push(it);
     st.group = target; st.sel = it.i;
     dirty(true); render(); fill();
-    log('已移动到 ' + defOf(target).label + '：' + it.n);
+    log('已移动到 ' + dispLabel(defOf(target)) + '：' + it.n);
   }
 
   function del() {

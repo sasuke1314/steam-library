@@ -9,6 +9,7 @@
   :root{
     --bg:#eef3f8; --card:#fff; --fg:#16202c; --muted:#89a0b5; --line:#e6eef6;
     --blue:#1a73e8; --blue-soft:#e8f1fd; --amber:#d97a3b; --amber-soft:#fff1e5;
+    --green:#2f8c71; --green-soft:#e6f4ee;
     --shadow:0 2px 10px rgba(33,74,116,.05);
     --radius:18px;
   }
@@ -57,6 +58,7 @@
   .chips button .n{font-size:11px;opacity:.72;font-variant-numeric:tabular-nums}
   .chips button.on{background:var(--blue);border-color:var(--blue);color:#fff}
   .chips button.alt.on{background:var(--amber);border-color:var(--amber)}
+  .chips button.legacy.on{background:var(--green);border-color:var(--green)}
   .chips button:not(.on):hover{background:#f7fafd}
 
   /* search box */
@@ -83,6 +85,15 @@
   .bdg{font-size:10.5px;line-height:18px;padding:0 6px;border-radius:8px;background:var(--blue-soft);color:#1b62c9;
        font-variant-numeric:tabular-nums;white-space:nowrap}
   .bdg.b2{background:var(--amber-soft);color:#aa5222}
+  .bdg.iron,.rank.iron{background:#eef1f5;color:#4c5867}
+  .bdg.bronze,.rank.bronze{background:#f7e7db;color:#8c4b28}
+  .bdg.silver,.rank.silver{background:#e9eef5;color:#4b6178}
+  .bdg.gold,.rank.gold{background:#fbefd0;color:#8a6515}
+  .bdg.diamond,.rank.diamond{background:#dff4fb;color:#18647c}
+  .bdg.royal,.rank.royal{background:#efe2fb;color:#6b34a3}
+  .bdg.legacy,.rank.legacy{background:var(--green-soft);color:#1b7155}
+  .rank{display:inline-flex;align-items:center;font-size:10.5px;line-height:18px;padding:0 7px;border-radius:8px;
+        white-space:nowrap;font-weight:600;flex:0 0 auto}
   .meta{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;flex:0 0 auto}
 
   /* empty state */
@@ -104,9 +115,11 @@
        font-size:11.5px;font-weight:700;letter-spacing:-.2px;color:#fff;flex:0 0 44px;
        background:linear-gradient(135deg,#5aa2f0,#2f6fc4)}
   .acc .dot.alt{background:linear-gradient(135deg,#f0a15a,#c46a2f)}
+  .acc .dot.legacy{background:linear-gradient(135deg,#60c0a4,#2f8c71)}
   .acc .t{flex:1;min-width:0}
-  .acc .t b{display:block;font-size:15px;font-weight:600}
-  .acc .t span{font-size:12.5px;color:var(--muted)}
+  .acc .t .title-line{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+  .acc .t b{font-size:15px;font-weight:600}
+  .acc .t .sub{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
   .acc .arrow{color:#c2d2e0}
 
   /* detail */
@@ -114,7 +127,7 @@
         font:inherit;font-size:13.5px;padding:4px 0;cursor:pointer;margin-bottom:6px}
   .back:hover{color:var(--blue)}
   .detail-head{padding:4px 4px 14px}
-  .detail-head h2{margin:0;font-size:19px;font-weight:650}
+  .detail-head h2{margin:0;font-size:19px;font-weight:650;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
   .detail-head p{margin:4px 0 0;font-size:12.5px;color:var(--muted)}
 
   /* notice */
@@ -130,7 +143,8 @@
   footer{text-align:center;color:#a9bccd;font-size:11.5px;padding:26px 0 0}
   /* dark */
   html.dark{--bg:#0f1720;--card:#16212c;--fg:#e6eef6;--muted:#8ba2b6;--line:#22303d;
-            --blue-soft:#17304d;--amber-soft:#3a2418;--shadow:0 2px 10px rgba(0,0,0,.35);--blue:#4d9bf5;--amber:#e29560}
+            --blue-soft:#17304d;--amber-soft:#3a2418;--green-soft:#17362e;--shadow:0 2px 10px rgba(0,0,0,.35);
+            --blue:#4d9bf5;--amber:#e29560;--green:#4aa98b}
   html.dark body{background:var(--bg)}
   html.dark header{background:rgba(15,23,32,.92)}
   html.dark .seg{background:#1a2734}
@@ -138,9 +152,17 @@
   html.dark .chips button{background:var(--card);color:#9bb0c4}
   html.dark .chips button.on{background:var(--blue);color:#fff}
   html.dark .chips button.alt.on{background:var(--amber)}
+  html.dark .chips button.legacy.on{background:var(--green)}
   html.dark .sbox input{background:var(--card);color:var(--fg)}
   html.dark .bdg{background:#17304d;color:#8fc0ff}
   html.dark .bdg.b2{background:#3a2418;color:#e6ad84}
+  html.dark .bdg.iron,html.dark .rank.iron{background:#26303b;color:#cbd5e1}
+  html.dark .bdg.bronze,html.dark .rank.bronze{background:#3b2618;color:#e6ad84}
+  html.dark .bdg.silver,html.dark .rank.silver{background:#263442;color:#b7c7d6}
+  html.dark .bdg.gold,html.dark .rank.gold{background:#3b2f12;color:#e9cc7b}
+  html.dark .bdg.diamond,html.dark .rank.diamond{background:#15313c;color:#8fcfe4}
+  html.dark .bdg.royal,html.dark .rank.royal{background:#2e1d44;color:#c6a3eb}
+  html.dark .bdg.legacy,html.dark .rank.legacy{background:#17362e;color:#93d9bf}
   html.dark .acc,html.dark .card,html.dark .notice{background:var(--card)}
   html.dark .notice li{color:#b6c7d6}
   html.dark .hero p{color:#93a9bc}
@@ -168,7 +190,7 @@
   <section class="hero">
     <div class="big" aria-hidden="true"></div>
     <h1>你的<br><em>Steam</em> 清单目录</h1>
-    <p id="heroDesc">按入门档 / 标准档分类整理游戏清单</p>
+    <p id="heroDesc">按入门档 / 标准档 / 原有账号分类整理游戏清单</p>
   </section>
 
   <div class="seg">
@@ -177,7 +199,7 @@
   </div>
 
   <section id="pane-search">
-    <div class="chips" id="tierChips" aria-label="按档位筛选"></div>
+    <div class="chips" id="tierChips" aria-label="按分区筛选"></div>
     <div class="sbox">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
       <input id="q" type="search" placeholder="搜索游戏名 / 英文名 / AppID..." autocomplete="off" spellcheck="false">
@@ -199,7 +221,7 @@
         返回账号列表
       </button>
       <div class="detail-head">
-        <h2 id="detailName"></h2>
+        <h2><span id="detailName"></span><span id="detailRank" class="rank" hidden></span></h2>
         <p id="detailMeta"></p>
       </div>
       <div class="sbox">
@@ -213,10 +235,10 @@
   <section class="notice">
     <div class="nh"><b>重要提示</b><span class="nb" id="nb">4</span></div>
     <ul>
-      <li>本清单按 <b>入门档</b> / <b>标准档</b> 整理账号游戏：蓝色标签是入门档账号，橙色标签是标准档账号。</li>
-      <li>同一游戏被多个账号收录时，会同时显示多个账号标签；搜索可按档位筛选。</li>
-      <li>在「按账号浏览」里，点击任一账号即可查看该账号的完整游戏清单，并支持账号内搜索。</li>
-      <li>数据每 20 秒自动同步，无需刷新。</li>
+      <li>已整合 CXZH Games 的 <b>入门档</b> / <b>标准档</b> 六个账号，并沿用源站段位：黑铁1号、青铜1号、青铜2号、白银1号、黄金1号、黄金2号。</li>
+      <li>之前的 <b>230+</b>、<b>780+</b> 两个账号单独放在「原有账号」区，搜索标签为青绿色。</li>
+      <li>同一游戏被多个账号收录时会显示多个标签；搜索可按「入门档 / 标准档 / 原有账号」筛选。</li>
+      <li>在「按账号浏览」里点击账号可查看完整清单并搜索；数据每 20 秒自动同步。</li>
     </ul>
   </section>
 
@@ -225,7 +247,7 @@
 
 <script>
 (function () {
-  var BUILD = '20261215-104500';
+  var BUILD = '20261215-113600';
   var $ = function (id) { return document.getElementById(id); };
   var collator = new Intl.Collator('zh-Hans-CN', { numeric: true, sensitivity: 'base' });
 
@@ -248,7 +270,20 @@
   }
 
   function toneOf(tier) {
-    return tier.key === 'standard' ? 'alt' : '';
+    if (tier.key === 'standard') return 'alt';
+    if (tier.key === 'legacy') return 'legacy';
+    return '';
+  }
+
+  function rankClass(label) {
+    var s = String(label || '');
+    if (/王者|至尊/.test(s)) return 'royal';
+    if (s.indexOf('钻石') !== -1) return 'diamond';
+    if (s.indexOf('黄金') !== -1) return 'gold';
+    if (s.indexOf('白银') !== -1) return 'silver';
+    if (s.indexOf('青铜') !== -1) return 'bronze';
+    if (s.indexOf('黑铁') !== -1) return 'iron';
+    return '';
   }
 
   // ---------- model ----------
@@ -280,6 +315,7 @@
           key: a.key,
           label: a.label || a.key,
           name: a.name || (a.label + ' 游戏账号'),
+          rank: a.rank || '',
           tierKey: tier.key,
           tierName: tier.name,
           tierTone: toneOf(tier)
@@ -332,9 +368,13 @@
 
   function badge(acc) {
     var s = document.createElement('span');
-    s.className = 'bdg' + (acc.tierTone ? ' b2' : '');
-    s.textContent = acc.tierName.replace(/档$/, '') + '·' + acc.label;
-    s.title = acc.tierName + ' · ' + acc.name;
+    var cls = 'bdg';
+    if (acc.rank) cls += ' ' + rankClass(acc.rank);
+    else if (acc.tierTone === 'legacy') cls += ' legacy';
+    else if (acc.tierTone === 'alt') cls += ' b2';
+    s.className = cls;
+    s.textContent = acc.rank || acc.label;
+    s.title = acc.tierName + (acc.rank ? ' · 段位 ' + acc.rank : '') + ' · ' + acc.name;
     return s;
   }
 
@@ -388,7 +428,8 @@
       var b = document.createElement('button');
       b.type = 'button';
       b.dataset.tier = t.key;
-      if (toneOf(t)) b.className = 'alt';
+      var tone = toneOf(t);
+      if (tone) b.className = tone;
       if (state.tier === t.key) b.classList.add('on');
       b.appendChild(document.createTextNode(t.name));
       var n = document.createElement('span'); n.className = 'n';
@@ -427,7 +468,7 @@
           ' 款去重游戏，输入名称查找';
       } else {
         hint.textContent = '共 ' + fmtNum(state.index.length) + ' 款去重游戏 · ' +
-          state.accounts.length + ' 个账号 · ' + state.tiers.length + ' 个档位，输入名称查找';
+          state.accounts.length + ' 个账号 · ' + state.tiers.length + ' 个分区，输入名称查找';
       }
       return;
     }
@@ -497,10 +538,18 @@
         dot.className = 'dot' + (acc.tierTone ? ' ' + acc.tierTone : '');
         dot.textContent = acc.label;
         var t = document.createElement('div'); t.className = 't';
+        var titleLine = document.createElement('div'); titleLine.className = 'title-line';
         var b = document.createElement('b'); b.textContent = acc.name;
-        var span = document.createElement('span');
+        titleLine.appendChild(b);
+        if (acc.rank) {
+          var rankEl = document.createElement('span');
+          rankEl.className = 'rank ' + rankClass(acc.rank);
+          rankEl.textContent = acc.rank;
+          titleLine.appendChild(rankEl);
+        }
+        var span = document.createElement('span'); span.className = 'sub';
         span.textContent = fmtNum(arr.length) + ' 款游戏 · ' + tier.name;
-        t.appendChild(b); t.appendChild(span);
+        t.appendChild(titleLine); t.appendChild(span);
         var arrow = document.createElement('div'); arrow.className = 'arrow';
         arrow.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>';
         d.appendChild(dot); d.appendChild(t); d.appendChild(arrow);
@@ -526,6 +575,14 @@
       return (x.i || 0) - (y.i || 0);
     });
     $('detailName').textContent = acc.name;
+    var detailRank = $('detailRank');
+    if (acc.rank) {
+      detailRank.className = 'rank ' + rankClass(acc.rank);
+      detailRank.textContent = acc.rank;
+      detailRank.hidden = false;
+    } else {
+      detailRank.hidden = true;
+    }
     $('detailMeta').textContent = acc.tierName + ' · 共 ' + fmtNum(arr.length) + ' 款游戏';
     $('q2').placeholder = '在 ' + acc.label + ' 账号内搜索...';
 

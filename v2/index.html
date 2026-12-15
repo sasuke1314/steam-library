@@ -81,6 +81,7 @@
   .body{flex:1;min-width:0}
   .line{display:flex;align-items:center;gap:8px;min-height:28px}
   .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+  .altname{font-size:11.5px;color:var(--muted);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
   .bdg{font-size:10.5px;line-height:18px;padding:0 6px;border-radius:8px;background:var(--blue-soft);color:#1b62c9;
        font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -202,7 +203,7 @@
     <div class="chips" id="tierChips" aria-label="按分区筛选"></div>
     <div class="sbox">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
-      <input id="q" type="search" placeholder="搜索游戏名 / 英文名 / AppID..." autocomplete="off" spellcheck="false">
+      <input id="q" type="search" placeholder="搜索中文名 / 英文名 / AppID..." autocomplete="off" spellcheck="false">
     </div>
     <div class="empty" id="emptySearch">
       <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 015.5 6h13A2.5 2.5 0 0121 8.5v9A2.5 2.5 0 0118.5 20h-13A2.5 2.5 0 013 17.5v-9z"/><path d="M3 12h5l1.5 2.5h5L16 12h5"/></svg>
@@ -233,11 +234,12 @@
   </section>
 
   <section class="notice">
-    <div class="nh"><b>重要提示</b><span class="nb" id="nb">4</span></div>
+    <div class="nh"><b>重要提示</b><span class="nb" id="nb">5</span></div>
     <ul>
       <li>已整合 CXZH Games 的 <b>入门档</b> / <b>标准档</b> 六个账号，并沿用源站段位：黑铁1号、青铜1号、青铜2号、白银1号、黄金1号、黄金2号。</li>
       <li>之前的 <b>230+</b>、<b>780+</b> 两个账号单独放在「原有账号」区，搜索标签为青绿色。</li>
-      <li>同一游戏被多个账号收录时会显示多个标签；搜索可按「入门档 / 标准档 / 原有账号」筛选。</li>
+      <li>搜索索引已覆盖全部 8 个账号（2,086 款去重游戏），支持中文名、英文名、别名和 AppID 检索。</li>
+      <li>同一游戏被多个账号收录时会显示多个标签；可按「入门档 / 标准档 / 原有账号」筛选。</li>
       <li>在「按账号浏览」里点击账号可查看完整清单并搜索；数据每 20 秒自动同步。</li>
     </ul>
   </section>
@@ -247,7 +249,7 @@
 
 <script>
 (function () {
-  var BUILD = '20261215-113600';
+  var BUILD = '20261215-121500';
   var $ = function (id) { return document.getElementById(id); };
   var collator = new Intl.Collator('zh-Hans-CN', { numeric: true, sensitivity: 'base' });
 
@@ -266,7 +268,7 @@
   }
 
   function normalize(s) {
-    return String(s || '').toLowerCase().replace(/[\s：:·•\-—–_/|]+/g, '');
+    return String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
   }
 
   function toneOf(tier) {
@@ -336,10 +338,12 @@
     if (state.acc) state.acc = state.accByKey[state.acc.key] || null;
   }
 
-  // combined index: appid / normalized name -> entry with account and tier memberships
+  // combined index: appid / normalized name -> entry with account/tier memberships
+  // and every known name alias (Chinese, English, source names) for search.
   function buildIndex() {
     var map = new Map();
     state.index = [];
+    var extraNames = state.data && state.data.names || {};
     state.accounts.forEach(function (acc) {
       var arr = state.data[acc.key] || [];
       arr.forEach(function (g) {
@@ -347,7 +351,7 @@
         if (!g.a && !normalize(g.n)) return;
         var e = map.get(k);
         if (!e) {
-          e = { n: g.n, a: g.a || 0, f: g.f || '', accs: [], tiers: [], in: false, pt: null };
+          e = { n: g.n, a: g.a || 0, f: g.f || '', accs: [], tiers: [], in: false, pt: null, names: [] };
           map.set(k, e);
           state.index.push(e);
         }
@@ -355,7 +359,16 @@
         if (e.tiers.indexOf(acc.tierKey) === -1) e.tiers.push(acc.tierKey);
         if (g.in) e.in = true;
         if (g.pt !== undefined && (e.pt === null || g.pt > e.pt)) e.pt = g.pt;
+        [g.n, g.f].forEach(function (name) {
+          if (name && e.names.indexOf(name) === -1) e.names.push(name);
+        });
+        (extraNames[k] || []).forEach(function (name) {
+          if (name && e.names.indexOf(name) === -1) e.names.push(name);
+        });
       });
+    });
+    state.index.forEach(function (e) {
+      e.hay = e.names.map(normalize).filter(Boolean).join('\u0001');
     });
     state.index.sort(function (x, y) { return collator.compare(x.n, y.n); });
 
@@ -376,6 +389,24 @@
     s.textContent = acc.rank || acc.label;
     s.title = acc.tierName + (acc.rank ? ' · 段位 ' + acc.rank : '') + ' · ' + acc.name;
     return s;
+  }
+
+  function altName(g) {
+    if (!g.names || g.names.length < 2) return '';
+    var primary = g.n || '';
+    var primaryCjk = /[\u3400-\u9fff\u3040-\u30ff]/.test(primary);
+    for (var i = 0; i < g.names.length; i++) {
+      var name = g.names[i];
+      if (!name || name === primary) continue;
+      if (name.indexOf(primary) === 0) {
+        name = name.slice(primary.length).replace(/^[\s\-|/：:；;，,、]+/, '').trim();
+      }
+      if (!name) continue;
+      var hasCjk = /[\u3400-\u9fff\u3040-\u30ff]/.test(name);
+      var hasLatin = /[A-Za-z]/.test(name);
+      if (primaryCjk ? hasLatin : hasCjk) return name;
+    }
+    return '';
   }
 
   function row(g, opts) {
@@ -405,6 +436,13 @@
       if (bits.length) { m.textContent = bits.join(' · '); line.appendChild(m); }
     }
     body.appendChild(line);
+
+    if (opts.alternate) {
+      var alt = document.createElement('div');
+      alt.className = 'altname';
+      alt.textContent = opts.alternate;
+      body.appendChild(alt);
+    }
 
     if (opts.accounts && g.accs && g.accs.length) {
       var bs = document.createElement('div'); bs.className = 'badges';
@@ -465,10 +503,10 @@
       ul.hidden = true; empty.hidden = false; hc.hidden = true;
       if (tier) {
         hint.textContent = tier.name + '共 ' + fmtNum(state.tierCounts[tier.key] || 0) +
-          ' 款去重游戏，输入名称查找';
+          ' 款去重游戏，支持中英文名 / AppID 搜索';
       } else {
-        hint.textContent = '共 ' + fmtNum(state.index.length) + ' 款去重游戏 · ' +
-          state.accounts.length + ' 个账号 · ' + state.tiers.length + ' 个分区，输入名称查找';
+        hint.textContent = '搜索索引已覆盖 ' + state.accounts.length + ' 个账号 · 共 ' +
+          fmtNum(state.index.length) + ' 款去重游戏，中文名 / 英文名 / AppID 均可搜索';
       }
       return;
     }
@@ -477,7 +515,7 @@
     for (var i = 0; i < state.index.length; i++) {
       var e = state.index[i];
       if (tier && e.tiers.indexOf(tier.key) === -1) continue;
-      if (normalize(e.n).indexOf(q) !== -1 || normalize(e.f).indexOf(q) !== -1 || String(e.a).indexOf(q) !== -1) {
+      if (e.hay.indexOf(q) !== -1 || String(e.a).indexOf(q) !== -1) {
         allHits.push(e);
       }
     }
@@ -494,7 +532,9 @@
       (allHits.length > 120 ? ' · 仅显示前 120 条' : '');
     ul.innerHTML = '';
     var shown = allHits.slice(0, 120);
-    shown.forEach(function (g) { ul.appendChild(row(g, { accounts: true })); });
+    shown.forEach(function (g) {
+      ul.appendChild(row(g, { accounts: true, alternate: altName(g) }));
+    });
   }
 
   // ---------- accounts ----------

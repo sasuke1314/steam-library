@@ -36,9 +36,18 @@
 
   /* hero */
   .hero{text-align:center;padding:18px 0 22px}
-  .hero .big{width:74px;height:74px;border-radius:50%;margin:0 auto 14px;
+  .hero .big{width:74px;height:74px;border-radius:50%;margin:0 auto 10px;
        background:url('avatar.jpg') center/cover no-repeat;
        box-shadow:0 4px 14px rgba(33,74,116,.18), inset 0 0 0 1px rgba(0,0,0,.06)}
+  .xy-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:38px;padding:0 15px;
+       margin:0 auto 14px;border-radius:999px;text-decoration:none;color:#3b2a00;font-size:13px;font-weight:700;
+       background:linear-gradient(135deg,#ffde59,#ffbe00);border:1px solid rgba(255,255,255,.6);
+       box-shadow:0 6px 16px rgba(206,143,0,.24);transition:transform .15s,box-shadow .15s}
+  .xy-btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(206,143,0,.32)}
+  .xy-btn:active{transform:translateY(0)}
+  .xy-btn .xy-ico{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+       background:#fff;color:#e69500;font-size:12px;font-weight:800;flex:0 0 22px}
+  .xy-btn svg{opacity:.7;flex:0 0 auto}
   .hero h1{margin:0;font-size:25px;line-height:1.35;font-weight:600;letter-spacing:.3px}
   .hero h1 em{font-style:normal;color:var(--blue)}
   .hero p{margin:10px 0 0;color:#5f7688;font-size:13.5px}
@@ -218,6 +227,11 @@
 <div class="shell">
   <section class="hero">
     <div class="big" aria-hidden="true"></div>
+    <a class="xy-btn" id="xianyuLink" href="https://m.tb.cn/h.jDI4E7T?tk=dFHM6n8tHyM" target="_blank" rel="noopener noreferrer" aria-label="一键跳转到我的闲鱼主页">
+      <span class="xy-ico" aria-hidden="true">闲</span>
+      <span>一键跳转我的闲鱼主页</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+    </a>
     <h1>你的<br><em>Steam</em> 清单目录</h1>
     <p id="heroDesc">按入门档 / 标准档 / 原有账号分类整理游戏清单</p>
   </section>
@@ -268,7 +282,7 @@
       <li>之前的 <b>230+</b>、<b>780+</b> 两个账号单独放在「原有账号」区，搜索标签为青绿色。</li>
       <li>搜索索引已覆盖全部 8 个账号（2,086 款去重游戏），支持中文名、英文名、别名和 AppID 检索。</li>
       <li>同一游戏被多个账号收录时会显示多个标签；可按「入门档 / 标准档 / 原有账号」筛选。</li>
-      <li>在「按账号浏览」里点击账号可查看完整清单并搜索；数据每 20 秒自动同步。</li>
+      <li>在「按账号浏览」里点击账号可查看完整清单，并支持账号内中英文搜索；数据每 20 秒自动同步。</li>
     </ul>
   </section>
 
@@ -277,14 +291,14 @@
 
 <script>
 (function () {
-  var BUILD = '20261215-170500';
+  var BUILD = '20261216-222300';
   var $ = function (id) { return document.getElementById(id); };
   var collator = new Intl.Collator('zh-Hans-CN', { numeric: true, sensitivity: 'base' });
 
   var state = {
     data: null, rev: null, mode: 'search', acc: null,
     q: '', q2: '', tier: 'all',
-    tiers: [], accounts: [], accByKey: {}, index: [], tierCounts: {}
+    tiers: [], accounts: [], accByKey: {}, index: [], indexByKey: new Map(), tierCounts: {}
   };
 
   function fmtNum(n) { return Number(n || 0).toLocaleString('en-US'); }
@@ -297,6 +311,10 @@
 
   function normalize(s) {
     return String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+  }
+
+  function gameKey(g) {
+    return g.a ? ('a' + g.a) : ('n' + normalize(g.n));
   }
 
   function toneOf(tier) {
@@ -375,7 +393,7 @@
     state.accounts.forEach(function (acc) {
       var arr = state.data[acc.key] || [];
       arr.forEach(function (g) {
-        var k = g.a ? ('a' + g.a) : ('n' + normalize(g.n));
+        var k = gameKey(g);
         if (!g.a && !normalize(g.n)) return;
         var e = map.get(k);
         if (!e) {
@@ -398,6 +416,7 @@
     state.index.forEach(function (e) {
       e.hay = e.names.map(normalize).filter(Boolean).join('\u0001');
     });
+    state.indexByKey = map;
     state.index.sort(function (x, y) { return collator.compare(x.n, y.n); });
 
     state.tierCounts = { all: state.index.length };
@@ -652,7 +671,7 @@
       detailRank.hidden = true;
     }
     $('detailMeta').textContent = acc.tierName + ' · 共 ' + fmtNum(arr.length) + ' 款游戏';
-    $('q2').placeholder = '在 ' + acc.label + ' 账号内搜索...';
+    $('q2').placeholder = '在 ' + acc.label + ' 账号内搜索（中英文名）...';
 
     var q = normalize(state.q2);
     var ul = $('accGames');
@@ -660,9 +679,12 @@
     var shown = 0;
     for (var i = 0; i < arr.length; i++) {
       var g = arr[i];
-      if (q && (normalize(g.n) + ' ' + normalize(g.f) + ' ' + g.a).indexOf(q) === -1) continue;
+      var e = state.indexByKey.get(gameKey(g));
+      var hay = e ? e.hay : (normalize(g.n) + '\u0001' + normalize(g.f));
+      if (q && hay.indexOf(q) === -1 && String(g.a).indexOf(q) === -1) continue;
       shown++;
-      ul.appendChild(row(g, { meta: true }));
+      var alt = e ? altName({ names: e.names, n: g.n }) : '';
+      ul.appendChild(row(g, { meta: true, alternate: alt }));
     }
     if (!shown) {
       var li = document.createElement('li');

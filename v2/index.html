@@ -82,6 +82,12 @@
   .cat-row{display:flex;align-items:center;gap:8px;margin:0 0 10px}
   .cat-label{font-size:11.5px;color:var(--muted);flex:0 0 auto;padding-left:2px}
   .cat-row .chips{margin:0;flex:1;min-width:0;padding:1px 0 2px}
+  .cat-row .chips.expanded{flex-wrap:wrap;overflow:visible}
+  .cat-row.expanded{align-items:flex-start}
+  .cat-row.expanded .cat-label,.cat-row.expanded .cat-more{padding-top:7px}
+  .cat-more{flex:0 0 auto;border:0;background:transparent;color:var(--blue);font:inherit;font-size:11.5px;
+    cursor:pointer;padding:6px 2px;white-space:nowrap}
+  .cat-more:hover{text-decoration:underline}
   #catChips button{height:30px;padding:0 10px;font-size:12px;box-shadow:none;background:#f6f9fc}
   #catChips button .n{font-size:10.5px}
   #catChips button.on{background:#334b63;border-color:#334b63;color:#fff}
@@ -195,6 +201,7 @@
   html.dark .chips button.legacy.on{background:var(--green)}
   html.dark #catChips button{background:var(--card);color:#9bb0c4}
   html.dark #catChips button.on{background:#4e6378;border-color:#4e6378;color:#fff}
+  html.dark .cat-more{color:#9cc4ee}
   html.dark .more-btn{background:var(--card);color:#9bb0c4}
   html.dark .more-btn:hover{background:#1f2d3a}
   html.dark .sbox input{background:var(--card);color:var(--fg)}
@@ -264,11 +271,12 @@
     <div class="chips" id="tierChips" aria-label="按分区筛选"></div>
     <div class="sbox">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
-      <input id="q" type="search" placeholder="搜索游戏名 / 中英文名 / 分类（如：恐怖、生存）..." autocomplete="off" spellcheck="false">
+      <input id="q" type="search" placeholder="搜索游戏名 / 中英文名 / 分类（如：恐怖、生存、卡牌）..." autocomplete="off" spellcheck="false">
     </div>
     <div class="cat-row" id="catRow">
       <span class="cat-label">分类</span>
       <div class="chips" id="catChips" aria-label="按游戏分类筛选"></div>
+      <button type="button" class="cat-more" id="catMore" aria-expanded="false" aria-controls="catChips">更多</button>
     </div>
     <div class="empty" id="emptySearch">
       <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 015.5 6h13A2.5 2.5 0 0121 8.5v9A2.5 2.5 0 0118.5 20h-13A2.5 2.5 0 013 17.5v-9z"/><path d="M3 12h5l1.5 2.5h5L16 12h5"/></svg>
@@ -307,7 +315,7 @@
       <li>GTA5 现在只有 <span class="red">780+</span> 账号可玩。</li>
       <li>之前的 <b>230+</b>、<b>780+</b> 两个账号单独放在「原有账号」区，搜索标签为青绿色。</li>
       <li>搜索索引已覆盖全部账号，支持中文名、英文名、别名、游戏分类和 AppID 检索。</li>
-      <li>同一游戏被多个账号收录时会显示多个标签；可按档位和游戏分类（如恐怖、生存）筛选。</li>
+      <li>同一游戏被多个账号收录时会显示多个标签；可按档位和游戏分类（如恐怖、生存、卡牌、恋爱模拟）筛选。</li>
       <li>在「按账号浏览」里点击账号可查看完整清单，并支持账号内中英文搜索；数据每 20 秒自动同步。</li>
     </ul>
   </section>
@@ -317,13 +325,13 @@
 
 <script>
 (function () {
-  var BUILD = '20261218-120000';
+  var BUILD = '20261218-121500';
   var $ = function (id) { return document.getElementById(id); };
   var collator = new Intl.Collator('zh-Hans-CN', { numeric: true, sensitivity: 'base' });
 
   var state = {
     data: null, rev: null, mode: 'search', acc: null,
-    q: '', q2: '', tier: 'all', cat: 'all', searchLimit: 120,
+    q: '', q2: '', tier: 'all', cat: 'all', catExpanded: false, searchLimit: 120,
     tiers: [], accounts: [], accByKey: {}, index: [], indexByKey: new Map(), tierCounts: {},
     categories: [], catByKey: {}, catCounts: {}
   };
@@ -588,6 +596,18 @@
     });
   }
 
+  function applyCatExpand() {
+    var box = $('catChips');
+    var row = $('catRow');
+    var btn = $('catMore');
+    if (box) box.classList.toggle('expanded', !!state.catExpanded);
+    if (row) row.classList.toggle('expanded', !!state.catExpanded);
+    if (btn) {
+      btn.textContent = state.catExpanded ? '收起' : '更多';
+      btn.setAttribute('aria-expanded', state.catExpanded ? 'true' : 'false');
+    }
+  }
+
   function renderCatChips() {
     var box = $('catChips');
     var row = $('catRow');
@@ -614,6 +634,7 @@
       };
       box.appendChild(b);
     });
+    applyCatExpand();
   }
 
   // ---------- search ----------
@@ -856,6 +877,10 @@
 
   // wiring
   $('q').addEventListener('input', function () { state.q = this.value; state.searchLimit = 120; renderSearch(); });
+  $('catMore').addEventListener('click', function () {
+    state.catExpanded = !state.catExpanded;
+    applyCatExpand();
+  });
   $('q2').addEventListener('input', function () { state.q2 = this.value; renderAccountDetail(); });
   $('btnBack').addEventListener('click', function () { state.acc = null; renderAccountDetail(); });
   $('btnMore').addEventListener('click', function () {

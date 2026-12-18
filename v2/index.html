@@ -151,6 +151,13 @@
   .acc .t b{font-size:15px;font-weight:600}
   .acc .t .sub{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
   .acc .arrow{color:#c2d2e0}
+  .plans{display:flex;flex-wrap:wrap;align-items:baseline;margin-top:3px;font-size:11.5px;line-height:1.55;color:var(--muted)}
+  .plans .plan{white-space:nowrap}
+  .plans .plan-term{margin-right:3px}
+  .plans .plan-price{font-weight:600;color:#506c84;font-variant-numeric:tabular-nums}
+  .tier-plans{padding:0 4px 10px;margin-top:-6px;font-size:12px}
+  .acc-note{display:inline-flex;align-items:center;line-height:18px;font-size:11px;font-weight:500;padding:0 7px;
+    border-radius:8px;background:#fff5dd;border:1px solid #f1deba;color:#89651d;white-space:nowrap}
 
   /* detail */
   .back{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:#5f7688;
@@ -159,6 +166,7 @@
   .detail-head{padding:4px 4px 14px}
   .detail-head h2{margin:0;font-size:19px;font-weight:650;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
   .detail-head p{margin:4px 0 0;font-size:12.5px;color:var(--muted)}
+  .detail-head .plans{margin-top:6px;font-size:12.5px}
 
   /* notice */
   .notice{margin-top:22px;background:#fff;border-radius:var(--radius);border:1px solid var(--line);
@@ -214,6 +222,8 @@
   html.dark .bdg.diamond,html.dark .rank.diamond{background:#15313c;color:#8fcfe4}
   html.dark .bdg.royal,html.dark .rank.royal{background:#2e1d44;color:#c6a3eb}
   html.dark .bdg.legacy,html.dark .rank.legacy{background:#17362e;color:#93d9bf}
+  html.dark .plans .plan-price{color:#b9cee0}
+  html.dark .acc-note{background:#332a15;border-color:#55431f;color:#e6ce8c}
   html.dark .acc,html.dark .card,html.dark .notice{background:var(--card)}
   html.dark .notice li{color:#b6c7d6}
   html.dark .hero p{color:#93a9bc}
@@ -298,8 +308,9 @@
         返回账号列表
       </button>
       <div class="detail-head">
-        <h2><span id="detailName"></span><span id="detailRank" class="rank" hidden></span></h2>
+        <h2><span id="detailName"></span><span id="detailRank" class="rank" hidden></span><span id="detailNote" class="acc-note" hidden></span></h2>
         <p id="detailMeta"></p>
+        <div id="detailPlans" class="plans" hidden></div>
       </div>
       <div class="sbox">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
@@ -325,7 +336,7 @@
 
 <script>
 (function () {
-  var BUILD = '20261218-121500';
+  var BUILD = '20261218-175500';
   var $ = function (id) { return document.getElementById(id); };
   var collator = new Intl.Collator('zh-Hans-CN', { numeric: true, sensitivity: 'base' });
 
@@ -392,14 +403,20 @@
         key: t.key || ('tier-' + state.tiers.length),
         name: t.name || '未命名档位',
         desc: t.desc || '',
+        plans: Array.isArray(t.plans) ? t.plans : [],
         accounts: []
       };
       (t.accounts || []).forEach(function (a) {
+        var ownPlans = Array.isArray(a.plans) ? a.plans : [];
+        var effectivePlans = ownPlans.length ? ownPlans : tier.plans;
         var acc = {
           key: a.key,
           label: a.label || a.key,
           name: a.name || (a.label + ' 游戏账号'),
           rank: a.rank || '',
+          note: a.note || '',
+          plans: effectivePlans,
+          ownPlans: ownPlans,
           tierKey: tier.key,
           tierName: tier.name,
           tierTone: toneOf(tier)
@@ -500,8 +517,25 @@
     else if (acc.tierTone === 'alt') cls += ' b2';
     s.className = cls;
     s.textContent = acc.rank || acc.label;
-    s.title = acc.tierName + (acc.rank ? ' · 段位 ' + acc.rank : '') + ' · ' + acc.name;
+    s.title = acc.tierName + (acc.rank ? ' · 段位 ' + acc.rank : '') + ' · ' + acc.name +
+      (acc.note ? ' · ' + acc.note : '');
     return s;
+  }
+
+  function fillPlans(el, plans) {
+    el.innerHTML = '';
+    if (!plans || !plans.length) { el.hidden = true; return; }
+    el.hidden = false;
+    plans.forEach(function (p, idx) {
+      if (idx) el.appendChild(document.createTextNode(' · '));
+      var plan = document.createElement('span'); plan.className = 'plan';
+      var term = document.createElement('span'); term.className = 'plan-term'; term.textContent = p.label;
+      var amount = document.createElement('span'); amount.className = 'plan-price'; amount.textContent = p.price;
+      plan.appendChild(term);
+      plan.appendChild(document.createTextNode(' '));
+      plan.appendChild(amount);
+      el.appendChild(plan);
+    });
   }
 
   function altName(g) {
@@ -752,6 +786,12 @@
       var stat = document.createElement('div'); stat.className = 'tier-stat';
       stat.textContent = tier.accounts.length + ' 个账号 · 共 ' + fmtNum(uniqueCount(keys)) + ' 款去重游戏';
       sec.appendChild(stat);
+      if (tier.plans && tier.plans.length) {
+        var tierPlans = document.createElement('div');
+        tierPlans.className = 'plans tier-plans';
+        fillPlans(tierPlans, tier.plans);
+        sec.appendChild(tierPlans);
+      }
 
       tier.accounts.forEach(function (acc) {
         var arr = state.data[acc.key] || [];
@@ -770,9 +810,21 @@
           rankEl.textContent = acc.rank;
           titleLine.appendChild(rankEl);
         }
+        if (acc.note) {
+          var noteEl = document.createElement('span');
+          noteEl.className = 'acc-note';
+          noteEl.textContent = acc.note;
+          titleLine.appendChild(noteEl);
+        }
         var span = document.createElement('span'); span.className = 'sub';
         span.textContent = fmtNum(arr.length) + ' 款游戏 · ' + tier.name;
         t.appendChild(titleLine); t.appendChild(span);
+        if (acc.ownPlans && acc.ownPlans.length) {
+          var plansEl = document.createElement('div');
+          plansEl.className = 'plans';
+          fillPlans(plansEl, acc.ownPlans);
+          t.appendChild(plansEl);
+        }
         var arrow = document.createElement('div'); arrow.className = 'arrow';
         arrow.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>';
         d.appendChild(dot); d.appendChild(t); d.appendChild(arrow);
@@ -806,6 +858,14 @@
     } else {
       detailRank.hidden = true;
     }
+    var detailNote = $('detailNote');
+    if (acc.note) {
+      detailNote.textContent = acc.note;
+      detailNote.hidden = false;
+    } else {
+      detailNote.hidden = true;
+    }
+    fillPlans($('detailPlans'), acc.plans || []);
     $('detailMeta').textContent = acc.tierName + ' · 共 ' + fmtNum(arr.length) + ' 款游戏';
     $('q2').placeholder = '在 ' + acc.label + ' 账号内搜索（中英文名）...';
 

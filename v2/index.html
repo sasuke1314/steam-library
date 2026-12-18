@@ -78,6 +78,18 @@
     padding:0 14px 0 42px;font:inherit;font-size:14px;outline:none;box-shadow:var(--shadow)}
   .sbox input:focus{border-color:#bcd6f5}
 
+  /* game-category row */
+  .cat-row{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+  .cat-label{font-size:11.5px;color:var(--muted);flex:0 0 auto;padding-left:2px}
+  .cat-row .chips{margin:0;flex:1;min-width:0;padding:1px 0 2px}
+  #catChips button{height:30px;padding:0 10px;font-size:12px;box-shadow:none;background:#f6f9fc}
+  #catChips button .n{font-size:10.5px}
+  #catChips button.on{background:#334b63;border-color:#334b63;color:#fff}
+  .more-row{display:flex;justify-content:center;padding:12px 0 2px}
+  .more-btn{border:1px solid var(--line);background:#fff;color:#5f7688;border-radius:999px;padding:8px 18px;
+    font:inherit;font-size:12.5px;cursor:pointer;box-shadow:var(--shadow)}
+  .more-btn:hover{background:#f7fafd}
+
   /* cards / lists */
   .card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--line)}
   ul{list-style:none;margin:0;padding:0}
@@ -181,6 +193,10 @@
   html.dark .chips button.alt.on{background:var(--amber)}
   html.dark .chips button.adv.on{background:var(--purple)}
   html.dark .chips button.legacy.on{background:var(--green)}
+  html.dark #catChips button{background:var(--card);color:#9bb0c4}
+  html.dark #catChips button.on{background:#4e6378;border-color:#4e6378;color:#fff}
+  html.dark .more-btn{background:var(--card);color:#9bb0c4}
+  html.dark .more-btn:hover{background:#1f2d3a}
   html.dark .sbox input{background:var(--card);color:var(--fg)}
   html.dark .bdg{background:#17304d;color:#8fc0ff}
   html.dark .bdg.b2{background:#3a2418;color:#e6ad84}
@@ -236,7 +252,7 @@
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
     </a>
     <h1>你的<br><em>Steam</em> 清单目录</h1>
-    <p id="heroDesc">按入门档 / 标准档 / 进阶档 / 原有账号分类整理游戏清单</p>
+    <p id="heroDesc">按档位分区整理游戏清单</p>
   </section>
 
   <div class="seg">
@@ -248,7 +264,11 @@
     <div class="chips" id="tierChips" aria-label="按分区筛选"></div>
     <div class="sbox">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
-      <input id="q" type="search" placeholder="搜索中文名 / 英文名 / AppID..." autocomplete="off" spellcheck="false">
+      <input id="q" type="search" placeholder="搜索游戏名 / 中英文名 / 分类（如：恐怖、生存）..." autocomplete="off" spellcheck="false">
+    </div>
+    <div class="cat-row" id="catRow">
+      <span class="cat-label">分类</span>
+      <div class="chips" id="catChips" aria-label="按游戏分类筛选"></div>
     </div>
     <div class="empty" id="emptySearch">
       <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 015.5 6h13A2.5 2.5 0 0121 8.5v9A2.5 2.5 0 0118.5 20h-13A2.5 2.5 0 013 17.5v-9z"/><path d="M3 12h5l1.5 2.5h5L16 12h5"/></svg>
@@ -257,6 +277,9 @@
     </div>
     <div id="hitCount" class="hitcount" hidden></div>
     <ul id="results" class="card" hidden></ul>
+    <div class="more-row" id="moreRow" hidden>
+      <button class="more-btn" id="btnMore" type="button"></button>
+    </div>
   </section>
 
   <section id="pane-account" hidden>
@@ -283,8 +306,8 @@
     <ul>
       <li>GTA5 现在只有 <span class="red">780+</span> 账号可玩。</li>
       <li>之前的 <b>230+</b>、<b>780+</b> 两个账号单独放在「原有账号」区，搜索标签为青绿色。</li>
-      <li>搜索索引已覆盖全部账号，支持中文名、英文名、别名和 AppID 检索。</li>
-      <li>同一游戏被多个账号收录时会显示多个标签；可按「入门档 / 标准档 / 进阶档 / 原有账号」筛选。</li>
+      <li>搜索索引已覆盖全部账号，支持中文名、英文名、别名、游戏分类和 AppID 检索。</li>
+      <li>同一游戏被多个账号收录时会显示多个标签；可按档位和游戏分类（如恐怖、生存）筛选。</li>
       <li>在「按账号浏览」里点击账号可查看完整清单，并支持账号内中英文搜索；数据每 20 秒自动同步。</li>
     </ul>
   </section>
@@ -294,14 +317,15 @@
 
 <script>
 (function () {
-  var BUILD = '20261218-091500';
+  var BUILD = '20261218-115500';
   var $ = function (id) { return document.getElementById(id); };
   var collator = new Intl.Collator('zh-Hans-CN', { numeric: true, sensitivity: 'base' });
 
   var state = {
     data: null, rev: null, mode: 'search', acc: null,
-    q: '', q2: '', tier: 'all',
-    tiers: [], accounts: [], accByKey: {}, index: [], indexByKey: new Map(), tierCounts: {}
+    q: '', q2: '', tier: 'all', cat: 'all', searchLimit: 120,
+    tiers: [], accounts: [], accByKey: {}, index: [], indexByKey: new Map(), tierCounts: {},
+    categories: [], catByKey: {}, catCounts: {}
   };
 
   function fmtNum(n) { return Number(n || 0).toLocaleString('en-US'); }
@@ -386,6 +410,14 @@
     })();
 
     if (state.acc) state.acc = state.accByKey[state.acc.key] || null;
+
+    state.categories = [];
+    state.catByKey = {};
+    (Array.isArray(d.categories) ? d.categories : []).forEach(function (c) {
+      if (!c || !c.key) return;
+      state.categories.push(c);
+      state.catByKey[c.key] = c;
+    });
   }
 
   // combined index: appid / normalized name -> entry with account/tier memberships
@@ -394,6 +426,7 @@
     var map = new Map();
     state.index = [];
     var extraNames = state.data && state.data.names || {};
+    var gameCats = state.data && state.data.gameCats || {};
     state.accounts.forEach(function (acc) {
       var arr = state.data[acc.key] || [];
       arr.forEach(function (g) {
@@ -401,7 +434,7 @@
         if (!g.a && !normalize(g.n)) return;
         var e = map.get(k);
         if (!e) {
-          e = { n: g.n, a: g.a || 0, f: g.f || '', accs: [], tiers: [], in: false, pt: null, names: [] };
+          e = { n: g.n, a: g.a || 0, f: g.f || '', accs: [], tiers: [], cats: (gameCats[k] || []).slice(), in: false, pt: null, names: [] };
           map.set(k, e);
           state.index.push(e);
         }
@@ -418,7 +451,20 @@
       });
     });
     state.index.forEach(function (e) {
-      e.hay = e.names.map(normalize).filter(Boolean).join('\u0001');
+      var terms = new Set();
+      e.names.forEach(function (name) {
+        var term = normalize(name);
+        if (term) terms.add(term);
+      });
+      e.cats.forEach(function (ck) {
+        var cat = state.catByKey[ck];
+        if (!cat) return;
+        [cat.name, cat.en].concat(cat.keywords || []).forEach(function (term) {
+          term = normalize(term);
+          if (term) terms.add(term);
+        });
+      });
+      e.hay = [...terms].join('\u0001');
     });
     state.indexByKey = map;
     state.index.sort(function (x, y) { return collator.compare(x.n, y.n); });
@@ -427,6 +473,14 @@
     state.tiers.forEach(function (t) { state.tierCounts[t.key] = 0; });
     state.index.forEach(function (e) {
       e.tiers.forEach(function (tk) { state.tierCounts[tk] = (state.tierCounts[tk] || 0) + 1; });
+    });
+
+    state.catCounts = { all: state.index.length };
+    state.categories.forEach(function (c) { state.catCounts[c.key] = 0; });
+    state.index.forEach(function (e) {
+      e.cats.forEach(function (ck) {
+        if (Object.prototype.hasOwnProperty.call(state.catCounts, ck)) state.catCounts[ck]++;
+      });
     });
   }
 
@@ -526,7 +580,36 @@
       b.appendChild(n);
       b.onclick = function () {
         state.tier = t.key;
+        state.searchLimit = 120;
         renderChips();
+        renderSearch();
+      };
+      box.appendChild(b);
+    });
+  }
+
+  function renderCatChips() {
+    var box = $('catChips');
+    var row = $('catRow');
+    if (!box) return;
+    if (row) row.hidden = !state.categories.length;
+    box.innerHTML = '';
+    var defs = [{ key: 'all', name: '全部分类' }].concat(state.categories);
+    defs.forEach(function (c) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.cat = c.key;
+      if (state.cat === c.key) b.classList.add('on');
+      b.appendChild(document.createTextNode(c.name));
+      if (c.key !== 'all') {
+        var n = document.createElement('span'); n.className = 'n';
+        n.textContent = fmtNum(state.catCounts[c.key] || 0);
+        b.appendChild(n);
+      }
+      b.onclick = function () {
+        state.cat = c.key;
+        state.searchLimit = 120;
+        renderCatChips();
         renderSearch();
       };
       box.appendChild(b);
@@ -539,6 +622,11 @@
     return null;
   }
 
+  function currentCategory() {
+    if (state.cat === 'all') return null;
+    return state.catByKey[state.cat] || null;
+  }
+
   function renderSearch() {
     var raw = state.q;
     var q = normalize(raw);
@@ -546,18 +634,26 @@
     var empty = $('emptySearch');
     var hint = $('emptyHint');
     var hc = $('hitCount');
+    var moreRow = $('moreRow');
+    var btnMore = $('btnMore');
     var tier = currentTier();
+    var cat = currentCategory();
 
-    if (!state.data) { ul.hidden = true; empty.hidden = false; hc.hidden = true; return; }
-
-    if (!q) {
+    if (!state.data) {
       ul.hidden = true; empty.hidden = false; hc.hidden = true;
+      if (moreRow) moreRow.hidden = true;
+      return;
+    }
+
+    if (!q && !cat) {
+      ul.hidden = true; empty.hidden = false; hc.hidden = true;
+      if (moreRow) moreRow.hidden = true;
       if (tier) {
         hint.textContent = tier.name + '共 ' + fmtNum(state.tierCounts[tier.key] || 0) +
-          ' 款去重游戏，支持中英文名 / AppID 搜索';
+          ' 款去重游戏，支持中英文名 / 分类 / AppID 搜索';
       } else {
         hint.textContent = '搜索索引已覆盖 ' + state.accounts.length + ' 个账号 · 共 ' +
-          fmtNum(state.index.length) + ' 款去重游戏，中文名 / 英文名 / AppID 均可搜索';
+          fmtNum(state.index.length) + ' 款去重游戏，中文名 / 英文名 / 分类 / AppID 均可搜索';
       }
       return;
     }
@@ -566,26 +662,41 @@
     for (var i = 0; i < state.index.length; i++) {
       var e = state.index[i];
       if (tier && e.tiers.indexOf(tier.key) === -1) continue;
-      if (e.hay.indexOf(q) !== -1 || String(e.a).indexOf(q) !== -1) {
-        allHits.push(e);
-      }
+      if (cat && e.cats.indexOf(cat.key) === -1) continue;
+      if (q && e.hay.indexOf(q) === -1 && String(e.a).indexOf(q) === -1) continue;
+      allHits.push(e);
     }
 
     if (!allHits.length) {
       ul.hidden = true; empty.hidden = false; hc.hidden = true;
-      hint.textContent = '没有匹配「' + raw.trim() + '」的游戏' + (tier ? '（当前仅看' + tier.name + '）' : '');
+      if (moreRow) moreRow.hidden = true;
+      var active = [];
+      if (tier) active.push('档位：' + tier.name);
+      if (cat) active.push('分类：' + cat.name);
+      hint.textContent = (q ? '没有匹配「' + raw.trim() + '」的游戏' : '没有符合条件的游戏') +
+        (active.length ? '（' + active.join(' / ') + '）' : '');
       return;
     }
 
     empty.hidden = true; ul.hidden = false;
     hc.hidden = false;
+    var limit = Math.max(120, Number(state.searchLimit) || 120);
+    var shown = allHits.slice(0, limit);
     hc.textContent = '找到 ' + fmtNum(allHits.length) + ' 个结果' +
-      (allHits.length > 120 ? ' · 仅显示前 120 条' : '');
+      (cat ? ' · 分类：' + cat.name : '') +
+      (shown.length < allHits.length ? ' · 已显示前 ' + fmtNum(shown.length) + ' 条' : '');
     ul.innerHTML = '';
-    var shown = allHits.slice(0, 120);
     shown.forEach(function (g) {
       ul.appendChild(row(g, { accounts: true, alternate: altName(g) }));
     });
+    if (moreRow) {
+      if (allHits.length > shown.length) {
+        moreRow.hidden = false;
+        btnMore.textContent = '加载更多（还剩 ' + fmtNum(allHits.length - shown.length) + ' 款）';
+      } else {
+        moreRow.hidden = true;
+      }
+    }
   }
 
   // ---------- accounts ----------
@@ -714,13 +825,15 @@
   function renderAll() {
     buildIndex();
     if (state.tier !== 'all' && !state.tiers.some(function (t) { return t.key === state.tier; })) state.tier = 'all';
+    if (state.cat !== 'all' && !state.catByKey[state.cat]) state.cat = 'all';
     renderChips();
+    renderCatChips();
     renderSearch();
     renderAccounts();
     renderAccountDetail();
     $('stamp').textContent = fmtRev(state.rev);
     var tierNames = state.tiers.map(function (t) { return t.name; }).join(' / ');
-    $('heroDesc').textContent = '按' + tierNames + '分类 · ' + state.accounts.length +
+    $('heroDesc').textContent = '按' + tierNames + '分区 · ' + state.accounts.length +
       ' 个账号 · ' + fmtNum(state.index.length) + ' 款去重游戏';
     var noticeCount = document.querySelectorAll('.notice li').length;
     $('nb').textContent = String(noticeCount);
@@ -742,9 +855,13 @@
   }
 
   // wiring
-  $('q').addEventListener('input', function () { state.q = this.value; renderSearch(); });
+  $('q').addEventListener('input', function () { state.q = this.value; state.searchLimit = 120; renderSearch(); });
   $('q2').addEventListener('input', function () { state.q2 = this.value; renderAccountDetail(); });
   $('btnBack').addEventListener('click', function () { state.acc = null; renderAccountDetail(); });
+  $('btnMore').addEventListener('click', function () {
+    state.searchLimit = Math.max(120, Number(state.searchLimit) || 120) + 120;
+    renderSearch();
+  });
   [].forEach.call(document.querySelectorAll('.seg button'), function (b) {
     b.addEventListener('click', function () { setMode(b.dataset.mode); });
   });
